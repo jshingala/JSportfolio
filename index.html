@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jenil Shingala</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: #000;
+  color: #fff;
+  font-family: 'Space Grotesk', sans-serif;
+  overflow: hidden;
+  height: 100vh;
+  cursor: crosshair;
+}
+
+canvas#bg { position: fixed; inset: 0; z-index: 0; }
+
+/* ─── GRAIN OVERLAY ─── */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+/* ─── LAYOUT ─── */
+.page {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: 2rem 3rem;
+  pointer-events: none;
+}
+.page > * { pointer-events: auto; }
+
+/* ─── TOP BAR ─── */
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.brand {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.4);
+  line-height: 1.8;
+}
+.brand strong {
+  display: block;
+  font-size: 1.3rem;
+  letter-spacing: -0.5px;
+  color: #fff;
+  text-transform: none;
+}
+
+.nav-items {
+  display: flex;
+  gap: 0.3rem;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.nav-link {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.75rem;
+  color: rgba(255,255,255,0.3);
+  text-decoration: none;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 0.3rem 0;
+  transition: all 0.4s;
+  position: relative;
+}
+.nav-link:hover {
+  color: #bae901;
+  padding-right: 1.5rem;
+}
+.nav-link::after {
+  content: '→';
+  position: absolute;
+  right: 0;
+  opacity: 0;
+  transform: translateX(-5px);
+  transition: all 0.3s;
+  color: #bae901;
+}
+.nav-link:hover::after {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* ─── CENTER ─── */
+.center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  pointer-events: none;
+}
+
+.big-name {
+  font-size: clamp(4rem, 12vw, 10rem);
+  font-weight: 700;
+  letter-spacing: -4px;
+  line-height: 0.9;
+  mix-blend-mode: difference;
+  position: relative;
+  user-select: none;
+}
+
+.big-name .first {
+  display: block;
+  color: rgba(255,255,255,0.08);
+  -webkit-text-stroke: 1px rgba(255,255,255,0.15);
+}
+
+.big-name .last {
+  display: block;
+  color: #bae901;
+  text-shadow: 0 0 80px rgba(186,233,1,0.15);
+}
+
+.role-line {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.78rem;
+  color: rgba(255,255,255,0.3);
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  margin-top: 1.5rem;
+  overflow: hidden;
+}
+
+.role-line span {
+  display: inline-block;
+  animation: typeReveal 0.8s ease 0.6s both;
+}
+
+/* ─── BOTTOM ─── */
+.bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.links {
+  display: flex;
+  gap: 1.5rem;
+}
+.links a {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.7rem;
+  color: rgba(255,255,255,0.25);
+  text-decoration: none;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  transition: color 0.3s;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.links a:hover { color: #bae901; }
+.links a svg { width: 14px; height: 14px; fill: currentColor; }
+
+.coords {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.65rem;
+  color: rgba(255,255,255,0.15);
+  text-align: right;
+  line-height: 1.8;
+}
+
+/* ─── FLOATING TAGS ─── */
+.float-tag {
+  position: fixed;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.6rem;
+  color: rgba(186,233,1,0.12);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  pointer-events: none;
+  z-index: 2;
+  animation: drift 8s ease-in-out infinite alternate;
+  white-space: nowrap;
+}
+.float-tag:nth-child(1) { top: 20%; left: 8%; animation-delay: 0s; animation-duration: 10s; }
+.float-tag:nth-child(2) { top: 65%; right: 6%; animation-delay: -2s; animation-duration: 12s; }
+.float-tag:nth-child(3) { top: 35%; right: 12%; animation-delay: -4s; animation-duration: 9s; }
+.float-tag:nth-child(4) { bottom: 25%; left: 5%; animation-delay: -1s; animation-duration: 11s; }
+.float-tag:nth-child(5) { top: 12%; right: 25%; animation-delay: -3s; animation-duration: 13s; }
+.float-tag:nth-child(6) { bottom: 35%; right: 20%; animation-delay: -5s; animation-duration: 10s; }
+
+/* ─── MOUSE RING ─── */
+.mouse-ring {
+  position: fixed;
+  width: 30px; height: 30px;
+  border: 1px solid rgba(186,233,1,0.3);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 999;
+  transform: translate(-50%, -50%);
+  transition: width 0.2s, height 0.2s, border-color 0.3s;
+}
+.mouse-ring.hovering {
+  width: 50px; height: 50px;
+  border-color: rgba(186,233,1,0.6);
+}
+
+/* ─── STATUS PULSE ─── */
+.status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.65rem;
+  color: rgba(255,255,255,0.25);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.status-dot {
+  width: 6px; height: 6px;
+  background: #bae901;
+  border-radius: 50%;
+  animation: blink 2s infinite;
+  box-shadow: 0 0 8px rgba(186,233,1,0.5);
+}
+
+/* ─── KEYFRAMES ─── */
+@keyframes drift {
+  0% { transform: translateY(0px) rotate(0deg); }
+  100% { transform: translateY(-15px) rotate(1deg); }
+}
+
+@keyframes typeReveal {
+  from { transform: translateY(100%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 768px) {
+  .page { padding: 1.5rem; }
+  .big-name { font-size: 3.5rem; letter-spacing: -2px; }
+  .role-line { font-size: 0.6rem; letter-spacing: 3px; }
+  .float-tag { display: none; }
+  .bottom { flex-direction: column-reverse; gap: 1rem; align-items: flex-start; }
+  .coords { text-align: left; }
+  .nav-items { flex-direction: row; gap: 1.2rem; }
+  .nav-link { padding: 0; }
+  .nav-link:hover { padding-right: 0; }
+  .nav-link::after { display: none; }
+  .links { gap: 1rem; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+<div class="mouse-ring" id="ring"></div>
+
+<!-- Floating ambient tags -->
+<div class="float-tag">Agentic RAG</div>
+<div class="float-tag">Computer Vision</div>
+<div class="float-tag">Azure AI</div>
+<div class="float-tag">Full Stack</div>
+<div class="float-tag">Deep Learning</div>
+<div class="float-tag">Embedded Systems</div>
+
+<div class="page">
+  <!-- TOP -->
+  <div class="top">
+    <div class="brand">
+      <strong>JS</strong>
+      Portfolio / 2025
+    </div>
+    <div class="nav-items">
+      <a href="#" class="nav-link" data-hover>About</a>
+      <a href="#" class="nav-link" data-hover>Projects</a>
+      <a href="#" class="nav-link" data-hover>Contact</a>
+    </div>
+  </div>
+
+  <!-- CENTER -->
+  <div class="center">
+    <h1 class="big-name">
+      <span class="first">Jenil</span>
+      <span class="last">Shingala</span>
+    </h1>
+    <div class="role-line"><span>AI Engineer &nbsp;·&nbsp; Full Stack &nbsp;·&nbsp; Sacramento</span></div>
+  </div>
+
+  <!-- BOTTOM -->
+  <div class="bottom">
+    <div>
+      <div class="status">
+        <span class="status-dot"></span>
+        Open to work
+      </div>
+      <div class="links" style="margin-top: 0.8rem;">
+        <a href="https://github.com/jshingala" target="_blank" data-hover>
+          <svg viewBox="0 0 24 24"><path d="M12 2A10 10 0 002 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0012 2z"/></svg>
+          Github
+        </a>
+        <a href="https://www.linkedin.com/in/jenil-shingala-39685a219" target="_blank" data-hover>
+          <svg viewBox="0 0 24 24"><path d="M19 3a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h14m-.5 15.5v-5.3a3.26 3.26 0 00-3.26-3.26c-.85 0-1.84.52-2.32 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 011.4 1.4v4.93h2.79M6.88 8.56a1.68 1.68 0 001.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 00-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+          LinkedIn
+        </a>
+        <a href="mailto:jenilshingala2002@gmail.com" data-hover>
+          <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+          Email
+        </a>
+      </div>
+    </div>
+    <div class="coords">
+      Sacramento, CA<br>
+      38.5816° N, 121.4944° W
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── THREE.JS SCENE ───
+const canvas = document.getElementById('bg');
+const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 200);
+camera.position.set(0, 0, 6);
+
+let mx = 0, my = 0, tmx = 0, tmy = 0;
+document.addEventListener('mousemove', e => {
+  tmx = (e.clientX / window.innerWidth - 0.5) * 2;
+  tmy = (e.clientY / window.innerHeight - 0.5) * 2;
+});
+
+// ─── ICOSAHEDRON WIREFRAME (center piece) ───
+const icoGeo = new THREE.IcosahedronGeometry(2.2, 1);
+const icoEdges = new THREE.EdgesGeometry(icoGeo);
+const icoMat = new THREE.LineBasicMaterial({ color: 0xbae901, transparent: true, opacity: 0.08 });
+const ico = new THREE.LineSegments(icoEdges, icoMat);
+scene.add(ico);
+
+// ─── INNER ICOSAHEDRON ───
+const ico2Geo = new THREE.IcosahedronGeometry(1.4, 0);
+const ico2Edges = new THREE.EdgesGeometry(ico2Geo);
+const ico2Mat = new THREE.LineBasicMaterial({ color: 0xbae901, transparent: true, opacity: 0.05 });
+const ico2 = new THREE.LineSegments(ico2Edges, ico2Mat);
+scene.add(ico2);
+
+// ─── ORBITING DOTS ───
+const dotGroup = new THREE.Group();
+for (let i = 0; i < 80; i++) {
+  const phi = Math.random() * Math.PI * 2;
+  const theta = Math.random() * Math.PI;
+  const r = 2.5 + Math.random() * 2;
+  const geo = new THREE.SphereGeometry(0.015 + Math.random() * 0.02, 6, 6);
+  const mat = new THREE.MeshBasicMaterial({
+    color: Math.random() > 0.3 ? 0xbae901 : 0xffffff,
+    transparent: true,
+    opacity: 0.15 + Math.random() * 0.3
+  });
+  const dot = new THREE.Mesh(geo, mat);
+  dot.position.setFromSphericalCoords(r, theta, phi);
+  dot.userData = { r, theta, phi, speed: 0.001 + Math.random() * 0.003 };
+  dotGroup.add(dot);
+}
+scene.add(dotGroup);
+
+// ─── PARTICLE FIELD ───
+const pCount = 300;
+const pGeo = new THREE.BufferGeometry();
+const pPos = new Float32Array(pCount * 3);
+for (let i = 0; i < pCount * 3; i += 3) {
+  pPos[i] = (Math.random() - 0.5) * 30;
+  pPos[i+1] = (Math.random() - 0.5) * 20;
+  pPos[i+2] = -Math.random() * 20 - 3;
+}
+pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+const pMat = new THREE.PointsMaterial({ size: 0.008, color: 0xffffff, transparent: true, opacity: 0.2 });
+scene.add(new THREE.Points(pGeo, pMat));
+
+// ─── CONNECTING LINES between nearby dots ───
+const lineGeo = new THREE.BufferGeometry();
+const linePositions = [];
+const dots = dotGroup.children;
+for (let i = 0; i < dots.length; i++) {
+  for (let j = i + 1; j < dots.length; j++) {
+    if (dots[i].position.distanceTo(dots[j].position) < 1.8) {
+      linePositions.push(
+        dots[i].position.x, dots[i].position.y, dots[i].position.z,
+        dots[j].position.x, dots[j].position.y, dots[j].position.z
+      );
+    }
+  }
+}
+lineGeo.setAttribute('position', new THREE.Float32BufferAttribute(linePositions, 3));
+const lineMat = new THREE.LineBasicMaterial({ color: 0xbae901, transparent: true, opacity: 0.03 });
+const lines = new THREE.LineSegments(lineGeo, lineMat);
+scene.add(lines);
+
+let t = 0;
+function animate() {
+  requestAnimationFrame(animate);
+  t += 0.005;
+
+  mx += (tmx - mx) * 0.04;
+  my += (tmy - my) * 0.04;
+
+  ico.rotation.x = t * 0.3 + my * 0.3;
+  ico.rotation.y = t * 0.2 + mx * 0.5;
+
+  ico2.rotation.x = -t * 0.4 + my * 0.2;
+  ico2.rotation.y = -t * 0.3 + mx * 0.3;
+
+  dotGroup.rotation.y = t * 0.15 + mx * 0.2;
+  dotGroup.rotation.x = my * 0.15;
+
+  lines.rotation.y = dotGroup.rotation.y;
+  lines.rotation.x = dotGroup.rotation.x;
+
+  // Pulse opacity on hover proximity
+  const icoScale = 1 + Math.sin(t * 2) * 0.02;
+  ico.scale.setScalar(icoScale);
+
+  camera.position.x += (mx * 0.6 - camera.position.x) * 0.02;
+  camera.position.y += (-my * 0.4 - camera.position.y) * 0.02;
+  camera.lookAt(0, 0, 0);
+
+  renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// ─── CUSTOM CURSOR ───
+const ring = document.getElementById('ring');
+document.addEventListener('mousemove', e => {
+  ring.style.left = e.clientX + 'px';
+  ring.style.top = e.clientY + 'px';
+});
+
+document.querySelectorAll('[data-hover]').forEach(el => {
+  el.addEventListener('mouseenter', () => ring.classList.add('hovering'));
+  el.addEventListener('mouseleave', () => ring.classList.remove('hovering'));
+});
+</script>
+</body>
+</html>
