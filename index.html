@@ -3,154 +3,169 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Jenil Shingala</title>
+<title>Jenil Shingala — CS Graduate</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
 
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
 body {
   background: #000;
   color: #fff;
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: 'Inter', sans-serif;
   overflow: hidden;
   height: 100vh;
-  cursor: crosshair;
 }
 
 canvas#bg { position: fixed; inset: 0; z-index: 0; }
 
-/* ─── GRAIN OVERLAY ─── */
-body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
-  pointer-events: none;
-  opacity: 0.5;
-}
-
-/* ─── LAYOUT ─── */
-.page {
+.ui {
   position: fixed;
   inset: 0;
   z-index: 2;
+  pointer-events: none;
   display: grid;
   grid-template-rows: auto 1fr auto;
-  padding: 2rem 3rem;
-  pointer-events: none;
+  padding: 1.5rem 2.5rem;
 }
-.page > * { pointer-events: auto; }
+.ui > * { pointer-events: auto; }
 
-/* ─── TOP BAR ─── */
-.top {
+/* ─── NAV ─── */
+.nav {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
 }
-
-.brand {
-  font-family: 'Space Mono', monospace;
-  font-size: 0.72rem;
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  color: rgba(255,255,255,0.4);
-  line-height: 1.8;
-}
-.brand strong {
-  display: block;
-  font-size: 1.3rem;
-  letter-spacing: -0.5px;
-  color: #fff;
-  text-transform: none;
-}
-
-.nav-items {
-  display: flex;
-  gap: 0.3rem;
-  flex-direction: column;
-  align-items: flex-end;
-}
-.nav-link {
-  font-family: 'Space Mono', monospace;
-  font-size: 0.75rem;
-  color: rgba(255,255,255,0.3);
+.logo {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: #bae901;
   text-decoration: none;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  padding: 0.3rem 0;
-  transition: all 0.4s;
-  position: relative;
 }
-.nav-link:hover {
-  color: #bae901;
-  padding-right: 1.5rem;
-}
-.nav-link::after {
-  content: '→';
-  position: absolute;
-  right: 0;
-  opacity: 0;
-  transform: translateX(-5px);
+.nav-right { display: flex; gap: 2rem; }
+.nav-right a {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  color: rgba(255,255,255,0.4);
+  text-decoration: none;
+  letter-spacing: 0.5px;
   transition: all 0.3s;
-  color: #bae901;
+  position: relative;
+  padding-bottom: 2px;
 }
-.nav-link:hover::after {
-  opacity: 1;
-  transform: translateX(0);
+.nav-right a:hover { color: #bae901; }
+.nav-right a::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0;
+  width: 0; height: 1px;
+  background: #bae901;
+  transition: width 0.3s;
 }
+.nav-right a:hover::after { width: 100%; }
 
-/* ─── CENTER ─── */
-.center {
+/* ─── CENTER OVERLAY ─── */
+.center-block {
   display: flex;
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  text-align: center;
   pointer-events: none;
-}
-
-.big-name {
-  font-size: clamp(4rem, 12vw, 10rem);
-  font-weight: 700;
-  letter-spacing: -4px;
-  line-height: 0.9;
-  mix-blend-mode: difference;
   position: relative;
-  user-select: none;
 }
 
-.big-name .first {
-  display: block;
-  color: rgba(255,255,255,0.08);
-  -webkit-text-stroke: 1px rgba(255,255,255,0.15);
-}
-
-.big-name .last {
-  display: block;
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 1rem;
+  border: 1px solid rgba(186,233,1,0.25);
+  border-radius: 999px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
   color: #bae901;
-  text-shadow: 0 0 80px rgba(186,233,1,0.15);
-}
-
-.role-line {
-  font-family: 'Space Mono', monospace;
-  font-size: 0.78rem;
-  color: rgba(255,255,255,0.3);
-  letter-spacing: 6px;
+  letter-spacing: 1.5px;
   text-transform: uppercase;
-  margin-top: 1.5rem;
-  overflow: hidden;
+  margin-bottom: 1.2rem;
+  opacity: 0;
+  animation: fadeUp 0.7s ease 1s forwards;
+  background: rgba(186,233,1,0.04);
+}
+.badge-dot {
+  width: 6px; height: 6px;
+  background: #bae901;
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+  box-shadow: 0 0 8px rgba(186,233,1,0.6);
 }
 
-.role-line span {
-  display: inline-block;
-  animation: typeReveal 0.8s ease 0.6s both;
+.main-name {
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  font-weight: 800;
+  letter-spacing: -2px;
+  line-height: 1;
+  text-align: center;
+  opacity: 0;
+  animation: fadeUp 0.8s ease 1.2s forwards;
 }
+.main-name .last {
+  color: #bae901;
+  text-shadow: 0 0 60px rgba(186,233,1,0.15);
+}
+
+.main-role {
+  font-size: 0.95rem;
+  color: rgba(255,255,255,0.35);
+  margin-top: 0.9rem;
+  font-weight: 400;
+  letter-spacing: 0.3px;
+  opacity: 0;
+  animation: fadeUp 0.7s ease 1.5s forwards;
+}
+
+.main-degree {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  color: rgba(255,255,255,0.2);
+  margin-top: 0.6rem;
+  letter-spacing: 1px;
+  opacity: 0;
+  animation: fadeUp 0.7s ease 1.7s forwards;
+}
+
+/* ─── SKILL LABELS (positioned around scene) ─── */
+.skill-label {
+  position: fixed;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.55rem;
+  color: rgba(186,233,1,0.0);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  pointer-events: none;
+  z-index: 3;
+  transition: color 1s;
+  white-space: nowrap;
+}
+.skill-label.visible { color: rgba(186,233,1,0.18); }
+.skill-label .line {
+  display: block;
+  width: 30px;
+  height: 1px;
+  background: rgba(186,233,1,0.1);
+  margin-top: 3px;
+}
+
+.s1 { top: 22%; left: 10%; }
+.s2 { top: 18%; right: 12%; }
+.s3 { top: 55%; left: 6%; }
+.s4 { top: 60%; right: 8%; }
+.s5 { top: 38%; left: 4%; }
+.s6 { top: 42%; right: 5%; }
 
 /* ─── BOTTOM ─── */
-.bottom {
+.bottom-bar {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
@@ -158,193 +173,117 @@ body::after {
 
 .links {
   display: flex;
-  gap: 1.5rem;
+  gap: 1.2rem;
 }
 .links a {
-  font-family: 'Space Mono', monospace;
-  font-size: 0.7rem;
-  color: rgba(255,255,255,0.25);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  color: rgba(255,255,255,0.2);
   text-decoration: none;
-  letter-spacing: 1px;
-  text-transform: uppercase;
+  letter-spacing: 0.5px;
   transition: color 0.3s;
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.35rem;
 }
 .links a:hover { color: #bae901; }
-.links a svg { width: 14px; height: 14px; fill: currentColor; }
+.links a svg { width: 12px; height: 12px; fill: currentColor; }
 
-.coords {
-  font-family: 'Space Mono', monospace;
-  font-size: 0.65rem;
-  color: rgba(255,255,255,0.15);
+.meta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.55rem;
+  color: rgba(255,255,255,0.1);
   text-align: right;
   line-height: 1.8;
 }
 
-/* ─── FLOATING TAGS ─── */
-.float-tag {
-  position: fixed;
-  font-family: 'Space Mono', monospace;
-  font-size: 0.6rem;
-  color: rgba(186,233,1,0.12);
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  pointer-events: none;
-  z-index: 2;
-  animation: drift 8s ease-in-out infinite alternate;
-  white-space: nowrap;
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
 }
-.float-tag:nth-child(1) { top: 20%; left: 8%; animation-delay: 0s; animation-duration: 10s; }
-.float-tag:nth-child(2) { top: 65%; right: 6%; animation-delay: -2s; animation-duration: 12s; }
-.float-tag:nth-child(3) { top: 35%; right: 12%; animation-delay: -4s; animation-duration: 9s; }
-.float-tag:nth-child(4) { bottom: 25%; left: 5%; animation-delay: -1s; animation-duration: 11s; }
-.float-tag:nth-child(5) { top: 12%; right: 25%; animation-delay: -3s; animation-duration: 13s; }
-.float-tag:nth-child(6) { bottom: 35%; right: 20%; animation-delay: -5s; animation-duration: 10s; }
-
-/* ─── MOUSE RING ─── */
-.mouse-ring {
-  position: fixed;
-  width: 30px; height: 30px;
-  border: 1px solid rgba(186,233,1,0.3);
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 999;
-  transform: translate(-50%, -50%);
-  transition: width 0.2s, height 0.2s, border-color 0.3s;
-}
-.mouse-ring.hovering {
-  width: 50px; height: 50px;
-  border-color: rgba(186,233,1,0.6);
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.8); }
 }
 
-/* ─── STATUS PULSE ─── */
-.status {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-family: 'Space Mono', monospace;
-  font-size: 0.65rem;
-  color: rgba(255,255,255,0.25);
-  letter-spacing: 1px;
-  text-transform: uppercase;
-}
-.status-dot {
-  width: 6px; height: 6px;
-  background: #bae901;
-  border-radius: 50%;
-  animation: blink 2s infinite;
-  box-shadow: 0 0 8px rgba(186,233,1,0.5);
-}
-
-/* ─── KEYFRAMES ─── */
-@keyframes drift {
-  0% { transform: translateY(0px) rotate(0deg); }
-  100% { transform: translateY(-15px) rotate(1deg); }
-}
-
-@keyframes typeReveal {
-  from { transform: translateY(100%); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
-}
-
-@keyframes blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.3; }
-}
-
-/* ─── RESPONSIVE ─── */
 @media (max-width: 768px) {
-  .page { padding: 1.5rem; }
-  .big-name { font-size: 3.5rem; letter-spacing: -2px; }
-  .role-line { font-size: 0.6rem; letter-spacing: 3px; }
-  .float-tag { display: none; }
-  .bottom { flex-direction: column-reverse; gap: 1rem; align-items: flex-start; }
-  .coords { text-align: left; }
-  .nav-items { flex-direction: row; gap: 1.2rem; }
-  .nav-link { padding: 0; }
-  .nav-link:hover { padding-right: 0; }
-  .nav-link::after { display: none; }
-  .links { gap: 1rem; }
+  .ui { padding: 1rem; }
+  .nav-right { gap: 1.2rem; }
+  .main-name { font-size: 2.2rem; letter-spacing: -1px; }
+  .skill-label { display: none; }
+  .bottom-bar { flex-direction: column-reverse; gap: 0.8rem; align-items: flex-start; }
+  .meta { text-align: left; }
 }
 </style>
 </head>
 <body>
 
 <canvas id="bg"></canvas>
-<div class="mouse-ring" id="ring"></div>
 
-<!-- Floating ambient tags -->
-<div class="float-tag">Agentic RAG</div>
-<div class="float-tag">Computer Vision</div>
-<div class="float-tag">Azure AI</div>
-<div class="float-tag">Full Stack</div>
-<div class="float-tag">Deep Learning</div>
-<div class="float-tag">Embedded Systems</div>
+<!-- Skill domain labels anchored around the scene -->
+<div class="skill-label s1" id="sl1">Artificial Intelligence<span class="line"></span></div>
+<div class="skill-label s2" id="sl2">Full-Stack Dev<span class="line"></span></div>
+<div class="skill-label s3" id="sl3">Computer Vision<span class="line"></span></div>
+<div class="skill-label s4" id="sl4">Embedded Systems<span class="line"></span></div>
+<div class="skill-label s5" id="sl5">Cloud & DevOps<span class="line"></span></div>
+<div class="skill-label s6" id="sl6">Machine Learning<span class="line"></span></div>
 
-<div class="page">
-  <!-- TOP -->
-  <div class="top">
-    <div class="brand">
-      <strong>JS</strong>
-      Portfolio / 2025
-    </div>
-    <div class="nav-items">
-      <a href="#" class="nav-link" data-hover>About</a>
-      <a href="#" class="nav-link" data-hover>Projects</a>
-      <a href="#" class="nav-link" data-hover>Contact</a>
+<div class="ui">
+  <div class="nav">
+    <a href="#" class="logo">JS</a>
+    <div class="nav-right">
+      <a href="#">About</a>
+      <a href="#">Projects</a>
+      <a href="#">Contact</a>
     </div>
   </div>
 
-  <!-- CENTER -->
-  <div class="center">
-    <h1 class="big-name">
-      <span class="first">Jenil</span>
-      <span class="last">Shingala</span>
+  <div class="center-block">
+    <div class="badge"><span class="badge-dot"></span> Open to Work</div>
+    <h1 class="main-name">
+      Jenil <span class="last">Shingala</span>
     </h1>
-    <div class="role-line"><span>AI Engineer &nbsp;·&nbsp; Full Stack &nbsp;·&nbsp; Sacramento</span></div>
+    <p class="main-role">AI Engineer · Full-Stack Developer</p>
+    <p class="main-degree">B.S. Computer Science · Cal State Sacramento · 3.8 GPA</p>
   </div>
 
-  <!-- BOTTOM -->
-  <div class="bottom">
+  <div class="bottom-bar">
     <div>
-      <div class="status">
-        <span class="status-dot"></span>
-        Open to work
-      </div>
-      <div class="links" style="margin-top: 0.8rem;">
-        <a href="https://github.com/jshingala" target="_blank" data-hover>
+      <div class="links">
+        <a href="https://github.com/jshingala" target="_blank">
           <svg viewBox="0 0 24 24"><path d="M12 2A10 10 0 002 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0012 2z"/></svg>
-          Github
+          GitHub
         </a>
-        <a href="https://www.linkedin.com/in/jenil-shingala-39685a219" target="_blank" data-hover>
+        <a href="https://www.linkedin.com/in/jenil-shingala-39685a219" target="_blank">
           <svg viewBox="0 0 24 24"><path d="M19 3a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h14m-.5 15.5v-5.3a3.26 3.26 0 00-3.26-3.26c-.85 0-1.84.52-2.32 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 011.4 1.4v4.93h2.79M6.88 8.56a1.68 1.68 0 001.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 00-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
           LinkedIn
         </a>
-        <a href="mailto:jenilshingala2002@gmail.com" data-hover>
+        <a href="mailto:jenilshingala2002@gmail.com">
           <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
           Email
         </a>
       </div>
     </div>
-    <div class="coords">
+    <div class="meta">
       Sacramento, CA<br>
-      38.5816° N, 121.4944° W
+      © 2025
     </div>
   </div>
 </div>
 
 <script>
-// ─── THREE.JS SCENE ───
 const canvas = document.getElementById('bg');
-const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setClearColor(0x000000);
 
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 200);
-camera.position.set(0, 0, 6);
+scene.fog = new THREE.FogExp2(0x000000, 0.025);
+
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 200);
+camera.position.set(0, 3.5, 11);
+camera.lookAt(0, 2, 0);
 
 let mx = 0, my = 0, tmx = 0, tmy = 0;
 document.addEventListener('mousemove', e => {
@@ -352,98 +291,248 @@ document.addEventListener('mousemove', e => {
   tmy = (e.clientY / window.innerHeight - 0.5) * 2;
 });
 
-// ─── ICOSAHEDRON WIREFRAME (center piece) ───
-const icoGeo = new THREE.IcosahedronGeometry(2.2, 1);
-const icoEdges = new THREE.EdgesGeometry(icoGeo);
-const icoMat = new THREE.LineBasicMaterial({ color: 0xbae901, transparent: true, opacity: 0.08 });
-const ico = new THREE.LineSegments(icoEdges, icoMat);
-scene.add(ico);
+// ─── LIGHTING ───
+scene.add(new THREE.AmbientLight(0x111122, 0.6));
+const keyLight = new THREE.PointLight(0xffffff, 0.6, 40);
+keyLight.position.set(2, 8, 6);
+scene.add(keyLight);
+const rimLight = new THREE.PointLight(0xbae901, 0.25, 25);
+rimLight.position.set(-4, 4, -3);
+scene.add(rimLight);
+const fillLight = new THREE.PointLight(0x334455, 0.3, 30);
+fillLight.position.set(-3, 2, 8);
+scene.add(fillLight);
 
-// ─── INNER ICOSAHEDRON ───
-const ico2Geo = new THREE.IcosahedronGeometry(1.4, 0);
-const ico2Edges = new THREE.EdgesGeometry(ico2Geo);
-const ico2Mat = new THREE.LineBasicMaterial({ color: 0xbae901, transparent: true, opacity: 0.05 });
-const ico2 = new THREE.LineSegments(ico2Edges, ico2Mat);
-scene.add(ico2);
+// ─── FIGURE ───
+const figMat = new THREE.MeshStandardMaterial({ color: 0x0a0a0a, roughness: 0.95, metalness: 0.05 });
+const fig = new THREE.Group();
 
-// ─── ORBITING DOTS ───
-const dotGroup = new THREE.Group();
-for (let i = 0; i < 80; i++) {
-  const phi = Math.random() * Math.PI * 2;
-  const theta = Math.random() * Math.PI;
-  const r = 2.5 + Math.random() * 2;
-  const geo = new THREE.SphereGeometry(0.015 + Math.random() * 0.02, 6, 6);
-  const mat = new THREE.MeshBasicMaterial({
-    color: Math.random() > 0.3 ? 0xbae901 : 0xffffff,
-    transparent: true,
-    opacity: 0.15 + Math.random() * 0.3
-  });
-  const dot = new THREE.Mesh(geo, mat);
-  dot.position.setFromSphericalCoords(r, theta, phi);
-  dot.userData = { r, theta, phi, speed: 0.001 + Math.random() * 0.003 };
-  dotGroup.add(dot);
+// Torso
+const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.22, 1.6, 20), figMat);
+torso.position.y = 1.3;
+fig.add(torso);
+
+// Shoulders
+const shoulderL = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 10), figMat);
+shoulderL.position.set(-0.42, 2.0, 0);
+shoulderL.scale.set(1, 0.8, 0.9);
+fig.add(shoulderL);
+const shoulderR = shoulderL.clone();
+shoulderR.position.x = 0.42;
+fig.add(shoulderR);
+
+// Shoulder bridge
+const sBridge = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.38, 0.2, 20), figMat);
+sBridge.position.y = 2.05;
+fig.add(sBridge);
+
+// Neck
+const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.16, 0.35, 14), figMat);
+neck.position.y = 2.35;
+fig.add(neck);
+
+// Head
+const head = new THREE.Mesh(new THREE.SphereGeometry(0.36, 24, 18), figMat);
+head.position.y = 2.9;
+fig.add(head);
+
+// Eyes
+const eMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+const eGeo = new THREE.SphereGeometry(0.05, 10, 10);
+const eL = new THREE.Mesh(eGeo, eMat);
+eL.position.set(-0.11, 2.95, 0.32);
+fig.add(eL);
+const eR = new THREE.Mesh(eGeo, eMat);
+eR.position.set(0.11, 2.95, 0.32);
+fig.add(eR);
+
+// Eye glow
+const eGlow = new THREE.PointLight(0xffffff, 0.12, 2.5);
+eGlow.position.set(0, 2.95, 0.5);
+fig.add(eGlow);
+
+scene.add(fig);
+
+// ─── ORBITAL RINGS ───
+const rings = [];
+for (let i = 0; i < 14; i++) {
+  const r = 1.2 + i * 1.0;
+  const thick = i % 4 === 0 ? 0.014 : 0.006;
+  const opacity = Math.max(0.04, 0.15 - i * 0.008);
+  const geo = new THREE.TorusGeometry(r, thick, 6, 160);
+  const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity });
+  const ring = new THREE.Mesh(geo, mat);
+  ring.rotation.x = Math.PI / 2;
+  ring.position.y = 0.02;
+  rings.push(ring);
+  scene.add(ring);
 }
-scene.add(dotGroup);
 
-// ─── PARTICLE FIELD ───
-const pCount = 300;
-const pGeo = new THREE.BufferGeometry();
-const pPos = new Float32Array(pCount * 3);
-for (let i = 0; i < pCount * 3; i += 3) {
-  pPos[i] = (Math.random() - 0.5) * 30;
-  pPos[i+1] = (Math.random() - 0.5) * 20;
-  pPos[i+2] = -Math.random() * 20 - 3;
-}
-pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
-const pMat = new THREE.PointsMaterial({ size: 0.008, color: 0xffffff, transparent: true, opacity: 0.2 });
-scene.add(new THREE.Points(pGeo, pMat));
+// ─── SKILL PLANETS ───
+const skillPlanets = [
+  { label: 'AI / ML', r: 0.3, dist: 4.2, y: 4.5, speed: 0.12, off: 0, hasRing: true, labelEl: 'sl1' },
+  { label: 'Web Dev', r: 0.22, dist: 5.8, y: 5.2, speed: 0.09, off: 2.5, hasRing: false, labelEl: 'sl2' },
+  { label: 'Vision', r: 0.35, dist: 3.5, y: 3.5, speed: 0.14, off: 4.2, hasRing: true, labelEl: 'sl3' },
+  { label: 'Embedded', r: 0.18, dist: 6.5, y: 5.8, speed: 0.07, off: 1.3, hasRing: false, labelEl: 'sl4' },
+  { label: 'Cloud', r: 0.25, dist: 7.5, y: 4.2, speed: 0.06, off: 3.6, hasRing: false, labelEl: 'sl5' },
+  { label: 'Deep Learning', r: 0.2, dist: 3, y: 5.5, speed: 0.16, off: 5.5, hasRing: false, labelEl: 'sl6' },
+];
 
-// ─── CONNECTING LINES between nearby dots ───
-const lineGeo = new THREE.BufferGeometry();
-const linePositions = [];
-const dots = dotGroup.children;
-for (let i = 0; i < dots.length; i++) {
-  for (let j = i + 1; j < dots.length; j++) {
-    if (dots[i].position.distanceTo(dots[j].position) < 1.8) {
-      linePositions.push(
-        dots[i].position.x, dots[i].position.y, dots[i].position.z,
-        dots[j].position.x, dots[j].position.y, dots[j].position.z
-      );
-    }
+const planetMeshes = [];
+skillPlanets.forEach(p => {
+  const g = new THREE.Group();
+
+  // Wireframe shell
+  const shell = new THREE.Mesh(
+    new THREE.SphereGeometry(p.r, 14, 12),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.45 })
+  );
+  g.add(shell);
+
+  // Solid core
+  const core = new THREE.Mesh(
+    new THREE.SphereGeometry(p.r * 0.8, 14, 12),
+    new THREE.MeshStandardMaterial({ color: 0x0c0c0c, roughness: 1 })
+  );
+  g.add(core);
+
+  // Saturn ring
+  if (p.hasRing) {
+    const sr = new THREE.Mesh(
+      new THREE.TorusGeometry(p.r * 1.9, 0.012, 4, 50),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.25 })
+    );
+    sr.rotation.x = Math.PI * 0.38;
+    sr.rotation.z = 0.15;
+    g.add(sr);
   }
-}
-lineGeo.setAttribute('position', new THREE.Float32BufferAttribute(linePositions, 3));
-const lineMat = new THREE.LineBasicMaterial({ color: 0xbae901, transparent: true, opacity: 0.03 });
-const lines = new THREE.LineSegments(lineGeo, lineMat);
-scene.add(lines);
 
+  // Glow
+  const glow = new THREE.Mesh(
+    new THREE.SphereGeometry(p.r * 1.6, 10, 10),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.04 })
+  );
+  g.add(glow);
+
+  g.userData = p;
+  planetMeshes.push(g);
+  scene.add(g);
+});
+
+// ─── STARS ───
+const starCount = 2000;
+const sGeo = new THREE.BufferGeometry();
+const sPos = new Float32Array(starCount * 3);
+for (let i = 0; i < starCount; i++) {
+  const i3 = i * 3;
+  const theta = Math.random() * Math.PI * 2;
+  const phi = Math.random() * Math.PI;
+  const r = 35 + Math.random() * 50;
+  sPos[i3] = r * Math.sin(phi) * Math.cos(theta);
+  sPos[i3+1] = r * Math.cos(phi);
+  sPos[i3+2] = r * Math.sin(phi) * Math.sin(theta);
+}
+sGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
+scene.add(new THREE.Points(sGeo, new THREE.PointsMaterial({
+  color: 0xffffff, size: 0.06, transparent: true, opacity: 0.6, sizeAttenuation: true
+})));
+
+// Bright stars
+const bCount = 40;
+const bGeo = new THREE.BufferGeometry();
+const bPos = new Float32Array(bCount * 3);
+for (let i = 0; i < bCount * 3; i += 3) {
+  const theta = Math.random() * Math.PI * 2;
+  const phi = Math.random() * Math.PI * 0.5;
+  const r = 20 + Math.random() * 35;
+  bPos[i] = r * Math.sin(phi) * Math.cos(theta);
+  bPos[i+1] = Math.abs(r * Math.cos(phi)) + 8;
+  bPos[i+2] = r * Math.sin(phi) * Math.sin(theta);
+}
+bGeo.setAttribute('position', new THREE.BufferAttribute(bPos, 3));
+scene.add(new THREE.Points(bGeo, new THREE.PointsMaterial({
+  color: 0xffffff, size: 0.2, transparent: true, opacity: 0.85, sizeAttenuation: true
+})));
+
+// ─── DATA PARTICLES (floating around figure) ───
+const dpCount = 100;
+const dpGeo = new THREE.BufferGeometry();
+const dpPos = new Float32Array(dpCount * 3);
+const dpVel = [];
+for (let i = 0; i < dpCount; i++) {
+  const i3 = i * 3;
+  const angle = Math.random() * Math.PI * 2;
+  const r = 0.8 + Math.random() * 3;
+  const h = Math.random() * 4;
+  dpPos[i3] = Math.cos(angle) * r;
+  dpPos[i3+1] = h;
+  dpPos[i3+2] = Math.sin(angle) * r;
+  dpVel.push({ angle, r, h, speed: 0.002 + Math.random() * 0.005 });
+}
+dpGeo.setAttribute('position', new THREE.BufferAttribute(dpPos, 3));
+const dataParticles = new THREE.Points(dpGeo, new THREE.PointsMaterial({
+  color: 0xbae901, size: 0.025, transparent: true, opacity: 0.3, sizeAttenuation: true
+}));
+scene.add(dataParticles);
+
+// ─── ANIMATE ───
 let t = 0;
+
+// Delayed label reveal
+setTimeout(() => {
+  document.querySelectorAll('.skill-label').forEach((el, i) => {
+    setTimeout(() => el.classList.add('visible'), i * 300);
+  });
+}, 2500);
+
 function animate() {
   requestAnimationFrame(animate);
-  t += 0.005;
+  t += 0.006;
 
-  mx += (tmx - mx) * 0.04;
-  my += (tmy - my) * 0.04;
+  mx += (tmx - mx) * 0.03;
+  my += (tmy - my) * 0.03;
 
-  ico.rotation.x = t * 0.3 + my * 0.3;
-  ico.rotation.y = t * 0.2 + mx * 0.5;
+  // Camera
+  camera.position.x = mx * 1.8;
+  camera.position.y = 3.5 - my * 0.6;
+  camera.lookAt(0, 2, 0);
 
-  ico2.rotation.x = -t * 0.4 + my * 0.2;
-  ico2.rotation.y = -t * 0.3 + mx * 0.3;
+  // Figure
+  fig.position.y = Math.sin(t * 0.6) * 0.04;
+  fig.rotation.y = mx * 0.12;
 
-  dotGroup.rotation.y = t * 0.15 + mx * 0.2;
-  dotGroup.rotation.x = my * 0.15;
+  // Eyes follow
+  eL.position.x = -0.11 + mx * 0.025;
+  eL.position.y = 2.95 - my * 0.015;
+  eR.position.x = 0.11 + mx * 0.025;
+  eR.position.y = 2.95 - my * 0.015;
 
-  lines.rotation.y = dotGroup.rotation.y;
-  lines.rotation.x = dotGroup.rotation.x;
+  // Rings
+  rings.forEach((r, i) => {
+    r.rotation.z = t * 0.02 * (i % 2 === 0 ? 1 : -1) * (1 + i * 0.05);
+  });
 
-  // Pulse opacity on hover proximity
-  const icoScale = 1 + Math.sin(t * 2) * 0.02;
-  ico.scale.setScalar(icoScale);
+  // Planets orbit
+  planetMeshes.forEach(pg => {
+    const d = pg.userData;
+    const a = t * d.speed + d.off;
+    pg.position.x = Math.cos(a) * d.dist;
+    pg.position.z = Math.sin(a) * d.dist * 0.35 - 2;
+    pg.position.y = d.y + Math.sin(t * 0.4 + d.off) * 0.25;
+    pg.children[0].rotation.y = t * 0.4;
+  });
 
-  camera.position.x += (mx * 0.6 - camera.position.x) * 0.02;
-  camera.position.y += (-my * 0.4 - camera.position.y) * 0.02;
-  camera.lookAt(0, 0, 0);
+  // Data particles orbit around figure
+  const posArr = dataParticles.geometry.attributes.position.array;
+  for (let i = 0; i < dpCount; i++) {
+    const v = dpVel[i];
+    v.angle += v.speed;
+    const i3 = i * 3;
+    posArr[i3] = Math.cos(v.angle) * v.r;
+    posArr[i3+1] = v.h + Math.sin(t + v.angle) * 0.2;
+    posArr[i3+2] = Math.sin(v.angle) * v.r;
+  }
+  dataParticles.geometry.attributes.position.needsUpdate = true;
 
   renderer.render(scene, camera);
 }
@@ -453,18 +542,6 @@ window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
-});
-
-// ─── CUSTOM CURSOR ───
-const ring = document.getElementById('ring');
-document.addEventListener('mousemove', e => {
-  ring.style.left = e.clientX + 'px';
-  ring.style.top = e.clientY + 'px';
-});
-
-document.querySelectorAll('[data-hover]').forEach(el => {
-  el.addEventListener('mouseenter', () => ring.classList.add('hovering'));
-  el.addEventListener('mouseleave', () => ring.classList.remove('hovering'));
 });
 </script>
 </body>
